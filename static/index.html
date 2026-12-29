@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Challenge AI</title>
+<style>
+:root{--ink:#182044;--muted:#69738f;--purple:#6758d8;--pink:#e45eaa;--line:#e7e9f4;--bg:#f5f5ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#f1f0ff,#fff4fa);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;padding:20px}
+.wrap{max-width:850px;margin:auto}.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 22px}
+h1{font-size:clamp(25px,5vw,38px);margin:0}.sub{color:var(--muted);line-height:1.8;margin:8px 0}
+.logo{font-size:38px}.card{background:#fff;border:1px solid #eeeefa;border-radius:24px;padding:clamp(17px,4vw,28px);box-shadow:0 15px 45px #34307812;margin:15px 0}
+.label{font-weight:bold;display:block;margin:16px 0 9px}.upload{border:2px dashed #b8b2ef;background:#faf9ff;border-radius:18px;padding:25px;text-align:center;cursor:pointer}
+.upload input{max-width:100%;margin-top:12px}.hint{font-size:13px;color:var(--muted);line-height:1.7}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+select,input[type=number]{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white;font:inherit}
+button{border:0;border-radius:14px;padding:14px 19px;font:inherit;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(100deg,var(--purple),var(--pink));color:white;width:100%;margin-top:18px}
+.primary:disabled{opacity:.55;cursor:wait}.soft{background:#f0efff;color:#5144b7}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.pill{background:#f2f0ff;color:#5144b7;padding:8px 12px;border-radius:30px;font-size:13px;font-weight:bold}
+.hidden{display:none!important}.status{margin-top:13px;line-height:1.8;color:var(--muted)}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}
+.progress{height:9px;background:#eeeef6;border-radius:20px;overflow:hidden;margin:14px 0 20px}.bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));width:0;transition:.3s}
+.qbox{border:1px solid var(--line);padding:17px;border-radius:16px;margin:15px 0}.ar{font-size:19px;line-height:1.7;font-weight:bold}.en{direction:ltr;text-align:left;color:#58617c;line-height:1.7;margin-top:5px}
+.options{display:grid;gap:10px}.option{border:2px solid var(--line);background:white;text-align:right;line-height:1.6}.option .en{font-size:13px}.option.correct{border-color:#25a56a;background:#f0fff7}.option.wrong{border-color:#e45e65;background:#fff5f5}.option:disabled{cursor:default}
+.feedback{min-height:40px;line-height:1.8;margin:13px 0;font-weight:bold}.footer{text-align:center;color:var(--muted);font-size:12px;margin:20px}
+@media(max-width:500px){body{padding:12px}.card{border-radius:19px}.ar{font-size:17px}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div><h1>🎮 Study Challenge AI</h1><p class="sub">ارفعي ملزمتج وخلي الذكاء الاصطناعي يحوّلها إلى تحدّي وأسئلة باللغتين معاً.</p></div><div class="logo">📚✨</div></header>
+<section class="card" id="setup">
+<div class="pills"><span class="pill">🇮🇶 عربي + 🇬🇧 English</span><span class="pill">🤖 أسئلة من ملزمتج</span><span class="pill">🏆 مراحل ونقاط</span></div>
+<label class="label">1. اختاري الملزمة</label>
+<label class="upload" for="file"><div style="font-size:35px">📄⬆️</div><b>اضغطي هنا لرفع الملف</b><div class="hint">PDF أو Word أو PowerPoint أو TXT — الحد الأقصى 50MB</div><input id="file" type="file" accept=".pdf,.docx,.pptx,.txt,.md"></label>
+<div id="fileName" class="status">ما تم اختيار أي ملف بعد.</div>
+<div class="row">
+<div><label class="label" for="count">2. عدد الأسئلة</label><select id="count"><option value="10">10 أسئلة</option><option value="15" selected>15 سؤال</option><option value="20">20 سؤال</option><option value="30">30 سؤال</option><option value="40">40 سؤال</option></select></div>
+<div><label class="label" for="difficulty">3. الصعوبة</label><select id="difficulty"><option value="easy">سهل</option><option value="mixed" selected>متنوع</option><option value="hard">صعب</option></select></div>
+</div>
+<button class="primary" id="generate">✨ أنشئي الأسئلة من الملزمة</button>
+<div id="status" class="status" role="status"></div>
+</section>
+<section class="card hidden" id="game">
+<div class="topline"><span id="stage">المرحلة 1</span><span id="score">⭐ 0 نقطة</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="topline"><span id="counter">السؤال 1</span><span id="total"></span></div>
+<div class="qbox"><div class="ar" id="questionAr"></div><div class="en" id="questionEn"></div></div>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="primary" id="next" disabled>السؤال التالي ←</button>
+</section>
+<section class="card hidden" id="result" style="text-align:center">
+<div style="font-size:60px">🏆</div><h2>أحسنتِ! خلصتي التحدّي</h2><h3 id="finalScore"></h3><p id="summary" class="sub"></p><button class="primary" id="again">ابدئي تحدّي جديد</button>
+</section>
+<div class="footer">Study Challenge AI • الأسئلة تُنشأ من الملف المرفوع فقط</div>
+</main>
+<script>
+let quiz=[],idx=0,score=0,answered=false,wrong=0;
+const $=id=>document.getElementById(id);
+$("file").addEventListener("change",()=>{$("fileName").textContent=$("file").files[0]?.name||"ما تم اختيار أي ملف بعد."});
+$("generate").addEventListener("click",async()=>{
+ const f=$("file").files[0];if(!f){$("status").textContent="اختاري الملزمة أولاً.";return}
+ const fd=new FormData();fd.append("file",f);fd.append("count",$("count").value);fd.append("difficulty",$("difficulty").value);
+ $("generate").disabled=true;$("status").textContent="🤖 دا أقرأ الملزمة وأجهّز الأسئلة باللغتين... قد يستغرق هذا بعض الوقت.";
+ try{
+  const res=await fetch("/api/generate",{method:"POST",body:fd});const data=await res.json();
+  if(!res.ok)throw new Error(data.detail||"حدث خطأ أثناء إنشاء الأسئلة");
+  quiz=data.questions;idx=0;score=0;wrong=0;$("setup").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");render();
+ }catch(e){$("status").textContent="⚠️ "+e.message}
+ finally{$("generate").disabled=false}
+});
+function render(){
+ const q=quiz[idx];answered=false;
+ $("stage").textContent=`المرحلة ${Math.floor(idx/5)+1}`;
+ $("score").textContent=`⭐ ${score} نقطة`;
+ $("counter").textContent=`السؤال ${idx+1} من ${quiz.length}`;
+ $("total").textContent=`كل 5 أسئلة = مرحلة`;
+ $("bar").style.width=`${idx/quiz.length*100}%`;
+ $("questionAr").textContent=q.question_ar;$("questionEn").textContent=q.question_en;
+ $("options").innerHTML=q.options_ar.map((a,i)=>`<button class="option" data-i="${i}"><b>${["أ","ب","ج","د"][i]}) ${escapeHtml(a)}</b><div class="en">${escapeHtml(q.options_en[i])}</div></button>`).join("");
+ document.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>choose(+b.dataset.i)));
+ $("feedback").textContent="";$("next").disabled=true;$("next").textContent=idx===quiz.length-1?"عرض النتيجة":"السؤال التالي ←";
+}
+function choose(i){
+ if(answered)return;answered=true;const q=quiz[idx],ok=i===q.correct_index;
+ document.querySelectorAll("[data-i]").forEach((b,n)=>{b.disabled=true;if(n===q.correct_index)b.classList.add("correct");if(n===i&&!ok)b.classList.add("wrong")});
+ if(ok){score+=10;$("feedback").style.color="#15803d";$("feedback").textContent="🎉 إجابة صحيحة! +10 نقاط"}
+ else{wrong++;$("feedback").style.color="#c2414b";$("feedback").textContent=`❌ مو صحيح. ${q.explanation_ar} — ${q.explanation_en}`}
+ $("score").textContent=`⭐ ${score} نقطة`;$("next").disabled=false;
+}
+$("next").addEventListener("click",()=>{if(!answered)return;idx++;if(idx<quiz.length)render();else finish()});
+function finish(){$("game").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=`${score} / ${quiz.length*10} نقطة`;$("summary").textContent=`إجابات صحيحة: ${quiz.length-wrong} • إجابات تحتاج مراجعة: ${wrong}`;}
+$("again").addEventListener("click",()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden");$("status").textContent="تقدرين ترفعين ملزمة ثانية وتبدئين تحدياً جديداً."});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script></body></html>
